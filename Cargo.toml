@@ -1,0 +1,20 @@
+[package]
+name = "batchwise"
+version = "0.1.0"
+edition = "2021"
+description = "A Rust library for efficient batch processing of streaming machine learning data."
+authors = ["Your Name <youremail@example.com>"]
+license = "MIT"
+repository = "https://github.com/your-org/batchwise"
+
+[dependencies]
+log = "0.4"
+anyhow = "1.0"
+
+# Optional ML crates for plug-and-play compatibility
+ndarray = { version = "0.15", optional = true }
+tensorflow = { version = "0.20", optional = true }
+
+[features]
+ml-ndarray = ["ndarray"]
+ml-tensorflow = ["tensorflow"]
