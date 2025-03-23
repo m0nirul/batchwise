@@ -1,4 +1,5 @@
-//! batchwise: Efficient batch processing for streaming ML data.
+//! batchwise
+//! Efficient batch processing for streaming machine learning data.
 
-mod batching;
-pub use batching::{Batcher, BatchingStrategy, Batch};
+pub mod batching;
+pub mod window;
