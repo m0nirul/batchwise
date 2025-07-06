@@ -1,30 +1,24 @@
-/// Provides windowed batching strategies for streaming data.
-use crate::window::{Window, WindowConfig};
-
-pub struct WindowedBatcher<T> {
-    window: Window<T>,
-    max_batch_size: usize,
+pub enum BatchStrategy {
+    Fixed(usize),
+    Dynamic(Box<dyn Fn(&[impl std::fmt::Debug]) -> bool + Send + Sync>),
 }
 
-impl<T> WindowedBatcher<T> {
-    pub fn new(config: WindowConfig, max_batch_size: usize) -> Self {
-        WindowedBatcher {
-            window: Window::new(config),
-            max_batch_size,
+impl BatchStrategy {
+    pub fn should_emit<T>(&self, buffer: &[T]) -> bool {
+        match self {
+            BatchStrategy::Fixed(n) => buffer.len() >= *n,
+            BatchStrategy::Dynamic(f) => f(buffer),
         }
     }
+}
 
-    pub fn push(&mut self, item: T) {
-        self.window.push(item);
-    }
+pub struct WindowedBatch<T> {
+    pub items: Vec<T>,
+}
 
-    /// Try to build a batch; returns None if not enough data in the window.
-    pub fn next_batch(&mut self) -> Option<Vec<T>> where T: Clone {
-        if self.window.len() >= self.max_batch_size {
-            let batch = self.window.drain(self.max_batch_size);
-            Some(batch)
-        } else {
-            None
-        }
+impl<T> WindowedBatch<T> {
+    pub fn from_buffer(buffer: &mut Vec<T>) -> Self {
+        let items = std::mem::take(buffer);
+        Self { items }
     }
 }
