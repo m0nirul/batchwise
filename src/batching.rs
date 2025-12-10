@@ -1,25 +1,34 @@
-use crate::window::Window;
-use crate::windowed_batch::{WindowedBatch, BatchStrategy};
+//! Provides core batching utilities for batchwise.
 
-pub struct Batcher<T> {
-    strategy: BatchStrategy,
-    buffer: Vec<T>,
+/// Trait for managing batches efficiently.
+pub trait Batcher<T> {
+    /// Adds an item to the current batch.
+    fn push(&mut self, item: T);
+
+    /// Returns current batch and clears it.
+    fn take_batch(&mut self) -> Batch<T>;
 }
 
-impl<T> Batcher<T> {
-    pub fn new(strategy: BatchStrategy) -> Self {
-        Self {
-            strategy,
-            buffer: Vec::new(),
-        }
-    }
+/// Represents a batch of items.
+pub struct Batch<T> {
+    items: Vec<T>,
+}
 
-    pub fn ingest(&mut self, item: T) -> Option<WindowedBatch<T>> {
-        self.buffer.push(item);
-        if self.strategy.should_emit(&self.buffer) {
-            let batch = WindowedBatch::from_buffer(&mut self.buffer);
-            return Some(batch);
-        }
-        None
+impl<T> Batch<T> {
+    /// Creates a new batch from given items.
+    pub fn new(items: Vec<T>) -> Self {
+        Batch { items }
+    }
+    /// Returns number of items in batch.
+    pub fn len(&self) -> usize {
+        self.items.len()
+    }
+    /// Checks if batch is empty.
+    pub fn is_empty(&self) -> bool {
+        self.items.is_empty()
+    }
+    /// Exposes a reference to batch items.
+    pub fn items(&self) -> &Vec<T> {
+        &self.items
     }
 }
